@@ -1,0 +1,115 @@
+.App {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background-color: #000;
+}
+
+/* Main Hero Section containing Centered 3D Plasma Sphere Blob */
+.hero-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+}
+
+/* Futuristic HUD Grid Overlay (matches the tech lines in the screenshot) */
+.hud-grid-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.hud-line-v1 {
+  position: absolute;
+  left: 15%;
+  top: 20%;
+  width: 1px;
+  height: 60%;
+  background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+}
+
+.hud-line-v2 {
+  position: absolute;
+  left: 24%;
+  top: 30%;
+  width: 1px;
+  height: 45%;
+  background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+}
+
+.hud-line-h1 {
+  position: absolute;
+  left: 10%;
+  top: 62%;
+  width: 30%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+}
+
+.hud-line-h2 {
+  position: absolute;
+  left: 12%;
+  top: 72%;
+  width: 25%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+}
+
+.hud-dot-1 {
+  position: absolute;
+  left: 15%;
+  top: 62%;
+  width: 4px;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.8);
+  border-radius: 50%;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.9);
+  transform: translate(-50%, -50%);
+}
+
+.hud-dot-2 {
+  position: absolute;
+  left: 24%;
+  top: 72%;
+  width: 4px;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.8);
+  border-radius: 50%;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.9);
+  transform: translate(-50%, -50%);
+}
+
+/* Drag Helper Badge */
+.drag-helper-badge {
+  position: fixed;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #00ffe1;
+  background: rgba(8, 24, 38, 0.85);
+  backdrop-filter: blur(15px);
+  border: 1px solid rgba(0, 255, 225, 0.4);
+  padding: 0.6rem 1.5rem;
+  border-radius: 9999px;
+  box-shadow: 0 0 20px rgba(0, 255, 225, 0.3);
+  z-index: 100;
+  pointer-events: none;
+  animation: pulseGlow 2s infinite;
+}

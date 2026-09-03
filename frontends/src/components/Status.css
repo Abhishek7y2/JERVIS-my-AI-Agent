@@ -1,0 +1,184 @@
+/* J.A.R.V.I.S. Right-Side System Telemetry & Status Panel */
+
+.jarvis-status-card {
+  position: fixed;
+  top: 7rem;
+  right: 1.5rem;
+  width: 250px;
+  background: rgba(8, 20, 32, 0.88);
+  backdrop-filter: blur(25px) saturate(200%);
+  -webkit-backdrop-filter: blur(25px) saturate(200%);
+  border: 1px solid rgba(0, 255, 225, 0.35);
+  border-radius: 14px;
+  padding: 0.85rem 1rem;
+  box-shadow: 
+    0 15px 40px rgba(0, 0, 0, 0.8),
+    0 0 20px rgba(0, 255, 225, 0.15),
+    inset 0 1px 1px rgba(255, 255, 255, 0.2);
+  z-index: 900;
+  user-select: none;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.jarvis-status-card:hover {
+  border-color: rgba(0, 255, 225, 0.6);
+  box-shadow: 
+    0 15px 45px rgba(0, 0, 0, 0.9),
+    0 0 30px rgba(0, 255, 225, 0.25);
+}
+
+.jarvis-status-card.minimized {
+  padding: 0.65rem 1rem;
+}
+
+/* Header */
+.status-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+}
+
+.status-title-group {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.status-pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #00ffe1;
+  box-shadow: 0 0 8px #00ffe1;
+  animation: statusPulse 1.2s infinite alternate;
+}
+
+@keyframes statusPulse {
+  from { opacity: 0.5; transform: scale(0.8); }
+  to { opacity: 1; transform: scale(1.2); }
+}
+
+.status-header-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #00ffe1;
+  text-shadow: 0 0 8px rgba(0, 255, 225, 0.7);
+}
+
+.status-minimize-btn {
+  background: transparent;
+  border: none;
+  color: rgba(0, 255, 225, 0.8);
+  font-size: 0.7rem;
+  cursor: pointer;
+  padding: 0.1rem 0.3rem;
+  transition: color 0.2s ease;
+}
+
+.status-minimize-btn:hover {
+  color: #ffffff;
+}
+
+/* Body Content */
+.status-body {
+  margin-top: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  border-top: 1px solid rgba(0, 255, 225, 0.15);
+  padding-top: 0.75rem;
+}
+
+.status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: 'Space Grotesk', 'Orbitron', sans-serif;
+  font-size: 0.68rem;
+}
+
+.status-label {
+  color: rgba(255, 255, 255, 0.65);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.status-value {
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.active-green {
+  color: #10b981;
+  text-shadow: 0 0 6px rgba(16, 185, 129, 0.6);
+}
+
+.active-cyan {
+  color: #00ffe1;
+  text-shadow: 0 0 6px rgba(0, 255, 225, 0.6);
+}
+
+.active-yellow {
+  color: #f59e0b;
+}
+
+.active-red {
+  color: #ef4444;
+}
+
+.inactive {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.model-tag {
+  font-family: monospace;
+  font-size: 0.62rem;
+  color: #00ffe1;
+  background: rgba(0, 255, 225, 0.1);
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
+  border: 1px solid rgba(0, 255, 225, 0.2);
+}
+
+.lang-tag {
+  color: #a855f7;
+  font-weight: 800;
+}
+
+/* Indicator Dots */
+.status-indicator-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.status-indicator-dot.green {
+  background: #10b981;
+  box-shadow: 0 0 6px #10b981;
+}
+
+.status-indicator-dot.cyan {
+  background: #00ffe1;
+  box-shadow: 0 0 6px #00ffe1;
+}
+
+.status-indicator-dot.red {
+  background: #ef4444;
+  box-shadow: 0 0 6px #ef4444;
+}
+
+.status-indicator-dot.off {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+@media (max-width: 1024px) {
+  .jarvis-status-card {
+    display: none;
+  }
+}

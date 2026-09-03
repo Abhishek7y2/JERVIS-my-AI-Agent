@@ -1,0 +1,573 @@
+/* J.A.R.V.I.S. Year 20250 Angular Polygon Cyber HUD Navbar (Hand-Drawn Sketch Design) */
+
+.jarvis-navbar-wrapper {
+  position: fixed;
+  top: 1.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 94%;
+  max-width: 1220px;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Outer Polygon Container with Glowing Edge Filter */
+.jarvis-navbar-polygon-container {
+  width: 100%;
+  filter: drop-shadow(0 0 15px rgba(0, 255, 225, 0.35)) drop-shadow(0 15px 40px rgba(0, 0, 0, 0.8));
+}
+
+/* Angular Chamfered Polygon Navbar (Matches User Hand-Drawn Sketch) */
+.jarvis-navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem 2.75rem;
+  background: linear-gradient(135deg, rgba(6, 18, 30, 0.78) 0%, rgba(10, 26, 42, 0.6) 100%);
+  backdrop-filter: blur(25px) saturate(220%);
+  -webkit-backdrop-filter: blur(25px) saturate(220%);
+  /* Custom Angled Polygon Clip Path matching hand-drawn sketch */
+  clip-path: polygon(
+    32px 0%, 
+    calc(100% - 32px) 0%, 
+    100% 50%, 
+    calc(100% - 32px) 100%, 
+    32px 100%, 
+    0% 50%
+  );
+  border-top: 1px solid rgba(0, 255, 225, 0.5);
+  border-bottom: 1px solid rgba(0, 255, 225, 0.5);
+  position: relative;
+  overflow: hidden;
+  transition: all 0.35s ease;
+}
+
+/* Specular Specularity Overlay */
+.jarvis-navbar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(0, 255, 225, 0.3);
+  pointer-events: none;
+}
+
+/* Holographic Light Sweep Background Effect */
+.jarvis-navbar::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0, 255, 225, 0.12) 50%,
+    transparent 100%
+  );
+  transform: skewX(-25deg);
+  animation: holoSweep 6s infinite ease-in-out;
+  pointer-events: none;
+}
+
+@keyframes holoSweep {
+  0% { left: -100%; }
+  35%, 100% { left: 200%; }
+}
+
+/* Angled Bottom HUD Wing Accent Line (Underneath Left Navbar matching User Drawing) */
+.navbar-bottom-wing-accent {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  margin-top: 0.25rem;
+  padding-left: 2rem;
+  pointer-events: none;
+}
+
+.wing-line-left {
+  width: 320px;
+  max-width: 45%;
+  height: 2px;
+  background: linear-gradient(90deg, #00ffe1 0%, rgba(0, 255, 225, 0.3) 80%, transparent 100%);
+  box-shadow: 0 0 10px #00ffe1, 0 0 20px #00ffe1;
+  transform: skewX(-35deg);
+}
+
+.wing-node-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #00ffe1;
+  box-shadow: 0 0 8px #00ffe1;
+  margin-left: -2px;
+}
+
+/* Cyber Corner Brackets */
+.cyber-bracket {
+  font-family: 'Orbitron', monospace;
+  font-weight: 900;
+  font-size: 1.1rem;
+  color: #00ffe1;
+  text-shadow: 0 0 10px #00ffe1;
+  opacity: 0.7;
+}
+
+/* J.A.R.V.I.S. Quantum Brand Logo */
+.jarvis-brand {
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.brand-glow-text {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 900;
+  font-size: 1.35rem;
+  letter-spacing: 0.24em;
+  color: #00ffe1;
+  text-shadow: 
+    0 0 12px rgba(0, 255, 225, 0.9),
+    0 0 30px rgba(0, 132, 255, 0.7);
+  transition: text-shadow 0.3s ease;
+}
+
+.jarvis-brand:hover .brand-glow-text {
+  text-shadow: 
+    0 0 18px rgba(0, 255, 225, 1),
+    0 0 40px rgba(0, 255, 225, 0.9);
+}
+
+.quantum-core-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: rgba(0, 255, 225, 0.1);
+  border: 1px solid rgba(0, 255, 225, 0.3);
+  border-radius: 9999px;
+  padding: 0.15rem 0.55rem;
+}
+
+.core-dot-pulse {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #00ffe1;
+  box-shadow: 0 0 8px #00ffe1;
+  animation: corePulse 1.2s infinite alternate;
+}
+
+@keyframes corePulse {
+  from { transform: scale(0.8); opacity: 0.6; }
+  to { transform: scale(1.3); opacity: 1; }
+}
+
+.core-ver-text {
+  font-family: 'Space Grotesk', monospace;
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: #00ffe1;
+  letter-spacing: 0.08em;
+}
+
+/* Nav Menu Links */
+.jarvis-nav-menu {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.jarvis-nav-link {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 700;
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  color: rgba(255, 255, 255, 0.75);
+  text-decoration: none;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0.5rem 0.95rem;
+  border-radius: 9999px;
+  transition: all 0.3s ease;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.nav-index-tag {
+  font-family: 'Space Grotesk', monospace;
+  font-size: 0.68rem;
+  color: #00ffe1;
+  opacity: 0.75;
+}
+
+.jarvis-nav-link:hover,
+.jarvis-nav-link.active {
+  color: #ffffff;
+  text-shadow: 0 0 12px rgba(0, 255, 225, 0.9);
+  background: rgba(0, 255, 225, 0.14);
+  box-shadow: inset 0 0 12px rgba(0, 255, 225, 0.22), 0 0 15px rgba(0, 255, 225, 0.25);
+}
+
+.laser-underline-beam {
+  position: absolute;
+  bottom: 2px;
+  left: 15%;
+  width: 70%;
+  height: 2px;
+  background: #00ffe1;
+  box-shadow: 0 0 10px #00ffe1, 0 0 20px #00ffe1;
+  border-radius: 2px;
+  animation: laserPulse 1.5s infinite alternate;
+}
+
+@keyframes laserPulse {
+  from { opacity: 0.6; box-shadow: 0 0 6px #00ffe1; }
+  to { opacity: 1; box-shadow: 0 0 15px #00ffe1; }
+}
+
+/* Telemetry Badge (Right Side) */
+.navbar-telemetry-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: rgba(0, 255, 225, 0.9);
+  background: rgba(0, 255, 225, 0.08);
+  border: 1px solid rgba(0, 255, 225, 0.25);
+  padding: 0.35rem 0.85rem;
+  border-radius: 9999px;
+  box-shadow: inset 0 0 8px rgba(0, 255, 225, 0.12);
+}
+
+.telemetry-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 8px #10b981;
+}
+
+/* Mobile Toggle */
+.jarvis-mobile-toggle {
+  display: none;
+  background: transparent;
+  border: 1px solid rgba(0, 255, 225, 0.3);
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  color: #00ffe1;
+  font-size: 1.1rem;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Global Success Toast Notification */
+.global-save-toast {
+  position: fixed;
+  top: 5.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #00ffe1;
+  background: rgba(8, 26, 40, 0.9);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(0, 255, 225, 0.5);
+  padding: 0.75rem 1.75rem;
+  border-radius: 9999px;
+  box-shadow: 0 0 30px rgba(0, 255, 225, 0.4);
+  z-index: 4000;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  animation: slideDownToast 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.toast-icon {
+  font-size: 1rem;
+}
+
+@keyframes slideDownToast {
+  from { transform: translate(-50%, -15px); opacity: 0; }
+  to { transform: translate(-50%, 0); opacity: 1; }
+}
+
+/* ============================================================
+   FLOATING SETTINGS DROPDOWN
+   ============================================================ */
+
+.jarvis-settings-dropdown {
+  position: absolute;
+  top: calc(100% + 1rem);
+  right: 8%;
+  width: 270px;
+  background: rgba(14, 22, 34, 0.92);
+  backdrop-filter: blur(25px) saturate(200%);
+  -webkit-backdrop-filter: blur(25px) saturate(200%);
+  border: 1px solid rgba(0, 255, 225, 0.3);
+  border-radius: 1.25rem;
+  padding: 1.35rem 1.25rem;
+  box-shadow: 
+    0 20px 50px rgba(0, 0, 0, 0.85),
+    0 0 30px rgba(0, 255, 225, 0.25),
+    inset 0 1px 1px rgba(255, 255, 255, 0.3);
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  animation: dropdownPop 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes dropdownPop {
+  from { transform: translateY(-10px) scale(0.95); opacity: 0; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+.dropdown-field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.dropdown-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dropdown-header-label {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #ffffff;
+  margin: 0;
+  text-shadow: 0 0 8px rgba(0, 255, 225, 0.4);
+}
+
+.mini-reset-btn {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.58rem;
+  font-weight: 700;
+  color: rgba(0, 255, 225, 0.85);
+  background: rgba(0, 255, 225, 0.1);
+  border: 1px solid rgba(0, 255, 225, 0.3);
+  padding: 0.15rem 0.4rem;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.mini-reset-btn:hover {
+  background: rgba(0, 255, 225, 0.25);
+  color: #ffffff;
+}
+
+/* Color Preview Bar & Swatches */
+.dropdown-color-preview-bar {
+  width: 100%;
+  height: 26px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 0 12px currentColor;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.dropdown-color-preview-bar:hover {
+  transform: scale(1.02);
+}
+
+.dropdown-color-picker-input {
+  width: 200%;
+  height: 200%;
+  position: absolute;
+  top: -25%;
+  left: -25%;
+  border: none;
+  background: none;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.mini-swatches-grid {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 0.35rem;
+}
+
+.swatch-circle {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1.5px solid transparent;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.6);
+}
+
+.swatch-circle:hover {
+  transform: scale(1.2);
+}
+
+.swatch-circle.active {
+  border-color: #ffffff;
+  box-shadow: 0 0 8px currentColor, 0 0 0 2px rgba(255,255,255,0.4);
+  transform: scale(1.2);
+}
+
+/* Dropdown Range Slider */
+.dropdown-range-slider {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.2);
+  outline: none;
+}
+
+.dropdown-range-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #00ffe1;
+  box-shadow: 0 0 10px #00ffe1;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.dropdown-range-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.3);
+}
+
+/* Move Blob CTA Button */
+.dropdown-actions-group {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.move-blob-btn {
+  flex: 1;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+  background: linear-gradient(135deg, #00c6ff 0%, #0072ff 100%);
+  border: none;
+  padding: 0.65rem 0.5rem;
+  border-radius: 10px;
+  cursor: pointer;
+  box-shadow: 0 0 15px rgba(0, 198, 255, 0.5);
+  transition: all 0.25s ease;
+  text-align: center;
+}
+
+.move-blob-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 22px rgba(0, 198, 255, 0.8);
+}
+
+.move-blob-btn.active {
+  background: linear-gradient(135deg, #00ffe1 0%, #00b8ff 100%);
+  color: #040d1a;
+  box-shadow: 0 0 20px rgba(0, 255, 225, 0.8);
+}
+
+.dropdown-save-btn {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #00ffe1;
+  background: rgba(0, 255, 225, 0.12);
+  border: 1px solid rgba(0, 255, 225, 0.4);
+  padding: 0.65rem 0.85rem;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.dropdown-save-btn:hover {
+  background: rgba(0, 255, 225, 0.25);
+  color: #ffffff;
+  box-shadow: 0 0 12px rgba(0, 255, 225, 0.5);
+}
+
+@media (max-width: 1024px) {
+  .navbar-telemetry-badge {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .jarvis-mobile-toggle {
+    display: flex;
+  }
+
+  .cyber-bracket {
+    display: none;
+  }
+
+  .navbar-bottom-wing-accent {
+    display: none;
+  }
+
+  .jarvis-navbar {
+    clip-path: none;
+    border-radius: 1.5rem;
+    padding: 0.75rem 1.25rem;
+  }
+
+  .jarvis-settings-dropdown {
+    right: 5%;
+    width: 90%;
+  }
+
+  .jarvis-nav-menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    margin-top: 0.75rem;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1.25rem;
+    border-radius: 1.5rem;
+    background: rgba(8, 22, 34, 0.94);
+    backdrop-filter: blur(25px);
+    border: 1px solid rgba(0, 255, 225, 0.25);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.7);
+    opacity: 0;
+    transform: translateY(-10px);
+    pointer-events: none;
+    transition: all 0.3s ease;
+  }
+
+  .jarvis-nav-menu.open {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+}
