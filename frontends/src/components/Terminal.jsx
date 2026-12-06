@@ -10,9 +10,18 @@ const Terminal = ({
   isThinking,
   audioLevel = 0,
   selectedLang = 'en-US',
-  onChangeLang
+  onChangeLang,
+  onSendText
 }) => {
   const textEndRef = useRef(null);
+  const [textInput, setTextInput] = useState('');
+
+  const handleTextSubmit = (e) => {
+    e.preventDefault();
+    if (!textInput.trim() || !onSendText) return;
+    onSendText(textInput.trim());
+    setTextInput('');
+  };
 
   // 1. Drag & Drop Position State with LocalStorage Memory
   const [position, setPosition] = useState(() => {
@@ -124,7 +133,7 @@ const Terminal = ({
         >
           <div className="header-title-group">
             <span className={`header-status-dot ${isListening ? 'active' : ''}`} />
-            <span className="header-title-text">SYSTEM_LOG // J.A.R.V.I.S.</span>
+            <span className="header-title-text">SYSTEM_LOG // ZOYA</span>
             <span className="drag-hint-badge">⋮⋮ HOLD TO MOVE</span>
           </div>
 
@@ -166,7 +175,7 @@ const Terminal = ({
           <div className="prompt-speech-stream-area" onClick={onToggleMic}>
             {isThinking ? (
               <span className="thinking-stream-text">
-                J.A.R.V.I.S. THINKING<span className="dots-anim">...</span>
+                ZOYA THINKING<span className="dots-anim">...</span>
               </span>
             ) : aiResponse ? (
               <span className="speech-text-stream ai-response">
@@ -183,8 +192,8 @@ const Terminal = ({
               <span className="prompt-placeholder-msg">
                 {isListening
                   ? selectedLang === 'hi-IN'
-                    ? 'बोलिए... जारविस उत्तर देगा'
-                    : 'Listening... speak to prompt J.A.R.V.I.S.'
+                    ? 'बोलिए... ज़ोया उत्तर देगी'
+                    : 'Listening... speak to prompt Zoya'
                   : 'Click mic or bar to start voice recognition'}
               </span>
             )}
@@ -209,6 +218,21 @@ const Terminal = ({
             <span className={`terminal-blinking-cursor ${isListening ? 'active' : ''}`} />
           </div>
         </div>
+
+        {/* 3. QUICK TEXT PROMPT INPUT (Backup / Instant Voice Test) */}
+        <form className="terminal-text-input-row" onSubmit={handleTextSubmit}>
+          <input
+            type="text"
+            className="terminal-text-input"
+            value={textInput}
+            onChange={(e) => setTextInput(e.target.value)}
+            placeholder={selectedLang === 'hi-IN' ? 'या यहाँ लिखकर पूछें...' : 'Or type a question & press Enter...'}
+            onMouseDown={(e) => e.stopPropagation()}
+          />
+          <button type="submit" className="terminal-send-btn" disabled={!textInput.trim() || isThinking}>
+            SEND
+          </button>
+        </form>
 
       </div>
 

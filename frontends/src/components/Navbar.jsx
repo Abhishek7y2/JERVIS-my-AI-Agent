@@ -53,7 +53,7 @@ const Navbar = ({
 
             {/* J.A.R.V.I.S. Quantum Brand Logo & Version Tag */}
             <a href="#home" className="jarvis-brand">
-              <span className="brand-glow-text">J.A.R.V.I.S.</span>
+              <span className="brand-glow-text">ZOYA</span>
               <div className="quantum-core-badge" title="Quantum Core System v20.25 Active">
                 <span className="core-dot-pulse" />
                 <span className="core-ver-text">V20.25</span>

@@ -50,16 +50,16 @@ function App() {
   const recognitionRef = useRef(null);
   const isListeningRef = useRef(false);
   const selectedLangRef = useRef(selectedLang);
-  // eslint-disable-next-line no-unused-vars
   const mediaRecorderRef = useRef(null);
-  // eslint-disable-next-line no-unused-vars
   const audioChunksRef = useRef([]);
+  const useWhisperFallbackRef = useRef(false);
   const sharedStreamRef = useRef(null);
   const audioCtxRef = useRef(null);
   const analyserRef = useRef(null);
   const animFrameRef = useRef(null);
   const currentAudioObjRef = useRef(null);
   const restartTimeoutRef = useRef(null);
+  const isSpeakingRef = useRef(false);
 
   // Check microphone permissions and Backend health
   useEffect(() => {
@@ -91,52 +91,134 @@ function App() {
     }
   }, [selectedLang]);
 
-  // Play Ultra-Realistic Neural Voice Audio
-  const playAudioStream = (audioUrl) => {
-    if (!audioUrl) return;
+  // Unlock browser Audio playback on user gesture (prevents autoplay block)
+  const unlockAudioPlayback = () => {
     try {
-      if (currentAudioObjRef.current) {
-        currentAudioObjRef.current.pause();
+      if (!currentAudioObjRef.current) {
+        currentAudioObjRef.current = new Audio();
       }
-      const audio = new Audio(audioUrl);
-      currentAudioObjRef.current = audio;
-      audio.play().catch((e) => console.warn('Audio playback notice:', e));
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.getVoices();
+      }
+    } catch (e) {}
+  };
+
+  const pauseRecognitionWhileSpeaking = () => {
+    isSpeakingRef.current = true;
+    if (recognitionRef.current && isListeningRef.current) {
+      try {
+        recognitionRef.current.stop();
+      } catch (e) {}
+    }
+  };
+
+  const resumeRecognitionAfterSpeaking = () => {
+    isSpeakingRef.current = false;
+    if (isListeningRef.current && recognitionRef.current && !useWhisperFallbackRef.current) {
+      try {
+        recognitionRef.current.lang = selectedLangRef.current === 'auto' ? 'en-US' : selectedLangRef.current;
+        recognitionRef.current.start();
+      } catch (e) {}
+    }
+  };
+
+  // Play Ultra-Realistic Neural Voice Audio (with browser TTS fallback)
+  const playAudioStream = (audioUrl, fallbackText = '') => {
+    if (!audioUrl) {
+      if (fallbackText) speakVoiceFallback(fallbackText, selectedLangRef.current);
+      return;
+    }
+    try {
+      pauseRecognitionWhileSpeaking();
+      if (!currentAudioObjRef.current) {
+        currentAudioObjRef.current = new Audio();
+      }
+      const audio = currentAudioObjRef.current;
+      audio.pause();
+      audio.src = audioUrl;
+      audio.volume = 1.0;
+      audio.onended = () => {
+        resumeRecognitionAfterSpeaking();
+      };
+      audio.onerror = () => {
+        if (fallbackText) {
+          speakVoiceFallback(fallbackText, selectedLangRef.current);
+        } else {
+          resumeRecognitionAfterSpeaking();
+        }
+      };
+      audio.play().catch((e) => {
+        console.warn('Audio playback notice:', e);
+        if (fallbackText) {
+          speakVoiceFallback(fallbackText, selectedLangRef.current);
+        } else {
+          resumeRecognitionAfterSpeaking();
+        }
+      });
     } catch (err) {
       console.warn('Audio play error:', err);
+      if (fallbackText) {
+        speakVoiceFallback(fallbackText, selectedLangRef.current);
+      } else {
+        resumeRecognitionAfterSpeaking();
+      }
     }
   };
 
   // Browser Humanoid TTS Voice Fallback
   const speakVoiceFallback = (text, targetLang = 'en-US') => {
-    if (!('speechSynthesis' in window)) return;
+    if (!('speechSynthesis' in window)) {
+      resumeRecognitionAfterSpeaking();
+      return;
+    }
     try {
+      pauseRecognitionWhileSpeaking();
       window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.rate = 1.05;
-      utterance.pitch = 1.0;
+      setTimeout(() => {
+        try {
+          window.speechSynthesis.resume();
+          const utterance = new SpeechSynthesisUtterance(text);
+          utterance.rate = 1.02;
+          utterance.pitch = 1.08;
+          utterance.volume = 1.0;
 
-      const voices = window.speechSynthesis.getVoices();
-      const isHindi = /[\u0900-\u097F]/.test(text) || targetLang === 'hi-IN';
+          const voices = window.speechSynthesis.getVoices();
+          const isHindi = /[\u0900-\u097F]/.test(text) || targetLang === 'hi-IN';
 
-      if (isHindi) {
-        utterance.lang = 'hi-IN';
-        const hindiVoice = voices.find((v) => v.lang.includes('hi') || v.name.includes('Hindi'));
-        if (hindiVoice) utterance.voice = hindiVoice;
-      } else {
-        utterance.lang = 'en-US';
-        const englishVoice = voices.find(
-          (v) => v.lang.includes('en') && (v.name.includes('Google') || v.name.includes('Natural') || v.name.includes('David') || v.name.includes('Aria'))
-        );
-        if (englishVoice) utterance.voice = englishVoice;
-      }
+          if (isHindi) {
+            utterance.lang = 'hi-IN';
+            const hindiFemaleVoice =
+              voices.find((v) => v.lang.includes('hi') && /swara|kalpana|google|female|woman/i.test(v.name)) ||
+              voices.find((v) => v.lang.includes('hi') || v.name.includes('Hindi'));
+            if (hindiFemaleVoice) utterance.voice = hindiFemaleVoice;
+          } else {
+            utterance.lang = 'en-IN';
+            const indianFemaleVoice =
+              voices.find((v) => /en-IN/i.test(v.lang) && /neerja|heera|raveena|aditi|veena|google|female|woman/i.test(v.name)) ||
+              voices.find((v) => /en-IN/i.test(v.lang) && !/ravi|prabhat|male/i.test(v.name)) ||
+              voices.find((v) => /india/i.test(v.name) && !/ravi|prabhat|male/i.test(v.name)) ||
+              voices.find((v) => v.lang.includes('en') && /aria|zira|jenny|samantha|victoria|google/i.test(v.name));
+            if (indianFemaleVoice) utterance.voice = indianFemaleVoice;
+          }
 
-      window.speechSynthesis.speak(utterance);
-    } catch (e) {}
+          utterance.onend = () => resumeRecognitionAfterSpeaking();
+          utterance.onerror = () => resumeRecognitionAfterSpeaking();
+          window.speechSynthesis.speak(utterance);
+        } catch (e) {
+          resumeRecognitionAfterSpeaking();
+        }
+      }, 60);
+    } catch (e) {
+      resumeRecognitionAfterSpeaking();
+    }
   };
 
   // Instant Groq LLM Query Handler (< 100ms response time)
   const queryFastGroqLLM = async (userPrompt) => {
     if (!userPrompt || userPrompt.trim().length === 0) return;
+    unlockAudioPlayback();
+    setTranscript(userPrompt.trim());
+    setInterimTranscript('');
     setIsThinking(true);
     setAiResponse('');
 
@@ -157,13 +239,13 @@ function App() {
 
       setIsApiConnected(true);
       const data = await res.json();
-      const replyText = data.response || 'J.A.R.V.I.S. online.';
+      const replyText = data.response || 'Zoya online.';
 
       setAiResponse(replyText);
       setIsThinking(false);
 
       if (data.audioUrl) {
-        playAudioStream(data.audioUrl);
+        playAudioStream(data.audioUrl, replyText);
       } else {
         speakVoiceFallback(replyText, selectedLangRef.current);
       }
@@ -175,10 +257,54 @@ function App() {
     }
   };
 
+  // Whisper STT Fallback via Backend /api/process-audio
+  const sendAudioToWhisperBackend = async (audioBlob) => {
+    if (!audioBlob || audioBlob.size === 0) return;
+    setIsThinking(true);
+    setAiResponse('');
+
+    try {
+      const formData = new FormData();
+      formData.append('audio', audioBlob, 'speech.webm');
+      formData.append('lang', selectedLangRef.current);
+
+      const res = await fetch(`${BACKEND_URL}/api/process-audio`, {
+        method: 'POST',
+        body: formData
+      });
+
+      if (!res.ok) {
+        setIsApiConnected(false);
+        throw new Error(`HTTP ${res.status}`);
+      }
+
+      setIsApiConnected(true);
+      const data = await res.json();
+      if (data.transcript) setTranscript(data.transcript);
+      const replyText = data.aiResponse || 'Command acknowledged.';
+      setAiResponse(replyText);
+      setIsThinking(false);
+
+      if (data.audioUrl) {
+        playAudioStream(data.audioUrl, replyText);
+      } else {
+        speakVoiceFallback(replyText, selectedLangRef.current);
+      }
+    } catch (err) {
+      console.error('Whisper pipeline failed:', err);
+      setIsApiConnected(false);
+      setIsThinking(false);
+      speakVoiceFallback('Voice processing failed. Please check backend connection.', selectedLangRef.current);
+    }
+  };
+
   // Hybrid Zero-Latency Real-Time Web Speech Recognition Engine
   useEffect(() => {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRecognition) return;
+    if (!SpeechRecognition) {
+      useWhisperFallbackRef.current = true;
+      return;
+    }
 
     const createRecognitionInstance = () => {
       const recognition = new SpeechRecognition();
@@ -220,13 +346,17 @@ function App() {
         if (event.error === 'not-allowed') {
           setMicPermission('denied');
         }
+        if (event.error === 'network' || event.error === 'service-not-allowed' || event.error === 'audio-capture') {
+          useWhisperFallbackRef.current = true;
+          startWhisperRecorder();
+        }
         if (event.error === 'no-speech' || event.error === 'aborted') {
           return;
         }
       };
 
       recognition.onend = () => {
-        if (isListeningRef.current) {
+        if (isListeningRef.current && !isSpeakingRef.current && !useWhisperFallbackRef.current) {
           clearTimeout(restartTimeoutRef.current);
           restartTimeoutRef.current = setTimeout(() => {
             if (isListeningRef.current && recognitionRef.current) {
@@ -310,6 +440,10 @@ function App() {
       };
 
       updateVolume();
+
+      if (useWhisperFallbackRef.current) {
+        startWhisperRecorder(stream);
+      }
     } catch (err) {
       console.warn('Microphone shared audio stream notice:', err);
       if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
@@ -318,7 +452,40 @@ function App() {
     }
   };
 
+  const startWhisperRecorder = (existingStream = null) => {
+    const stream = existingStream || sharedStreamRef.current;
+    if (!stream || !window.MediaRecorder) return;
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'recording') return;
+
+    try {
+      audioChunksRef.current = [];
+      const recorder = new MediaRecorder(stream);
+      recorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) {
+          audioChunksRef.current.push(e.data);
+        }
+      };
+      recorder.onstop = () => {
+        const chunks = audioChunksRef.current;
+        audioChunksRef.current = [];
+        if (chunks.length > 0) {
+          const blob = new Blob(chunks, { type: recorder.mimeType || 'audio/webm' });
+          sendAudioToWhisperBackend(blob);
+        }
+      };
+      mediaRecorderRef.current = recorder;
+      recorder.start();
+    } catch (err) {
+      console.warn('MediaRecorder fallback error:', err);
+    }
+  };
+
   const stopAudioAnalyzer = () => {
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'recording') {
+      try {
+        mediaRecorderRef.current.stop();
+      } catch (e) {}
+    }
     if (animFrameRef.current) {
       cancelAnimationFrame(animFrameRef.current);
     }
@@ -335,6 +502,7 @@ function App() {
 
   // Toggle Microphone ON/OFF
   const handleToggleMic = () => {
+    unlockAudioPlayback();
     if (isListening) {
       setIsListening(false);
       isListeningRef.current = false;
@@ -437,7 +605,7 @@ function App() {
         isListening={isListening}
         micPermission={micPermission}
         isApiConnected={isApiConnected}
-        modelName="llama-3.1-8b-instant"
+        modelName="qwen/qwen3.8-27b"
         selectedLang={selectedLang}
         isDragEnabled={blobSettings.isDragEnabled}
       />
@@ -476,6 +644,7 @@ function App() {
         audioLevel={audioLevel}
         selectedLang={selectedLang}
         onChangeLang={handleChangeLang}
+        onSendText={queryFastGroqLLM}
       />
 
       {/* Helper Drag Overlay Badge when Drag Mode is Active */}

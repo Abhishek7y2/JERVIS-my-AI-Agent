@@ -107,6 +107,51 @@
   margin-left: -2px;
 }
 
+.terminal-text-input-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 1.25rem 0.6rem;
+  border-top: 1px solid rgba(0, 255, 225, 0.15);
+  background: rgba(0, 12, 22, 0.55);
+}
+
+.terminal-text-input {
+  flex: 1;
+  background: rgba(0, 255, 225, 0.06);
+  border: 1px solid rgba(0, 255, 225, 0.25);
+  border-radius: 4px;
+  padding: 0.35rem 0.65rem;
+  color: #e6fffa;
+  font-family: 'Space Grotesk', monospace;
+  font-size: 0.78rem;
+  outline: none;
+  user-select: text;
+}
+
+.terminal-text-input:focus {
+  border-color: #00ffe1;
+  box-shadow: 0 0 8px rgba(0, 255, 225, 0.25);
+}
+
+.terminal-send-btn {
+  background: rgba(0, 255, 225, 0.15);
+  border: 1px solid rgba(0, 255, 225, 0.45);
+  border-radius: 4px;
+  color: #00ffe1;
+  font-family: 'Space Grotesk', monospace;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 0.35rem 0.75rem;
+  cursor: pointer;
+}
+
+.terminal-send-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
 /* 1. TOP HEADER STRIP */
 .terminal-header-strip {
   display: flex;
